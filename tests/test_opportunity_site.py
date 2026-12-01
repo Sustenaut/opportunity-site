@@ -247,12 +247,13 @@ API = "https://api.github.com/repos/Sustenaut/business-plan"
 def github_app(ctx):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
-    from integrations.calls import Caller, MemorySink, Replay
+    from integrations.calls import Caller, MemorySink
+    from integrations.transports import Cassette
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                             serialization.NoEncryption()).decode()
-    ctx.replay = Replay({
+    ctx.replay = Cassette({"responses": {
         "POST https://api.github.com/app/installations/456/access_tokens": {"status": 201, "json": {"token": "inst-token"}},
         f"GET {API}/git/ref/heads/main": {"status": 200, "json": {"object": {"sha": "base"}}},
         f"GET {API}/contents/opportunities/OPP-10.md?ref=base": {
@@ -262,7 +263,7 @@ def github_app(ctx):
         f"POST {API}/git/refs": {"status": 201, "json": {}},
         f"PUT {API}/contents/opportunities/OPP-10.md": {"status": 201, "json": {}},
         f"POST {API}/pulls": {"status": 201, "json": {"html_url": "https://github.com/Sustenaut/business-plan/pull/9"}},
-    })
+    }})
     ctx.sink = MemorySink()
     ctx.app = github.GitHubApp("123", pem, "456", caller=Caller("opportunity-site", "web", sink=ctx.sink,
                                                                      transport=ctx.replay))
@@ -530,9 +531,10 @@ def safe_empty_name(ctx):
 
 @given("storage on recorded answers:")
 def storage_answers(ctx, docstring):
-    from integrations.calls import Caller, MemorySink, Replay
+    from integrations.calls import Caller, MemorySink
+    from integrations.transports import Cassette
 
-    ctx.sink, ctx.replay = MemorySink(), Replay(json.loads(docstring))
+    ctx.sink, ctx.replay = MemorySink(), Cassette({"responses": json.loads(docstring)})
     caller = Caller("opportunity-site", "web", sink=ctx.sink, transport=ctx.replay, sleep=lambda _: None)
     ctx.storage = files.StorageFiles(caller, lambda: "pod-token")
 
