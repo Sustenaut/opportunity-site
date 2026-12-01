@@ -47,7 +47,7 @@ Feature: The site's files in storage
   Scenario: Storage not answering an upload is unavailable
     Given storage on recorded answers:
       """
-      {}
+      {"POST https://storage.sustenaut.eu/opportunity/files": {"error": "down"}}
       """
     When "a.pdf" holding "%PDF" is put in storage for "OPP-10", by "reviewer@example.org"
     Then it is refused
