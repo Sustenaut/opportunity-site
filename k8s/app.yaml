@@ -2,7 +2,9 @@
 # oauth2-proxy puts in X-Forwarded-Email, so nothing but the proxy may reach it:
 # no ingress points here, and admin/network-policy.yaml lets in only the proxy's
 # pods. It clones business-plan main into an emptyDir at its first request and
-# pulls it at most once a minute, with the GitHub App's installation token.
+# pulls it at most once a minute, with the GitHub App's installation token. It writes
+# its heartbeat metric as its own identity (heartbeat-credential.yaml), with no key, once
+# CALL_LOG_METRIC_SECONDS is set.
 apiVersion: v1
 kind: Service
 metadata:
@@ -87,6 +89,12 @@ spec:
             # The file, not the token: the site reads it for each call to storage.
             - name: OPPORTUNITY_STORAGE_TOKEN_FILE
               value: /var/run/secrets/storage.sustenaut.eu/token
+            - name: CALL_LOG_METRIC_CREDENTIAL_FILE
+              value: /etc/google/credential.json
+          # CALL_LOG_METRIC_SECONDS, which deploy.yml renders from the repository's variable.
+          envFrom:
+            - configMapRef:
+                name: settings
           resources:
             requests:
               cpu: 50m
@@ -102,6 +110,12 @@ spec:
             - name: storage-token
               mountPath: /var/run/secrets/storage.sustenaut.eu
               readOnly: true
+            - name: google-token
+              mountPath: /var/run/secrets/google
+              readOnly: true
+            - name: heartbeat-credential
+              mountPath: /etc/google
+              readOnly: true
       volumes:
         - name: checkout
           emptyDir: {}
@@ -116,3 +130,14 @@ spec:
                   audience: storage.sustenaut.eu
                   expirationSeconds: 600
                   path: token
+        # Only for the heartbeat metric: traded for sustenaut-heartbeat's token.
+        - name: google-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: "//iam.googleapis.com/projects/948171295184/locations/global/workloadIdentityPools/services/providers/sustenaut-k3s"
+                  expirationSeconds: 3600
+                  path: token
+        - name: heartbeat-credential
+          configMap:
+            name: heartbeat-credential

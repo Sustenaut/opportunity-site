@@ -44,6 +44,7 @@
       "paths": [
         "k8s/backup.yaml",
         "k8s/google-credential.yaml",
+        "k8s/heartbeat-credential.yaml",
         "k8s/wal-google-credential.yaml"
       ],
       "mode": "required"

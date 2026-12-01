@@ -15,6 +15,16 @@
     ],
     "tags": false
   },
+  "variables": {
+    "version": 2,
+    "names": [
+      "CALL_LOG_METRIC_SECONDS"
+    ],
+    "defaults": {
+      "CALL_LOG_METRIC_SECONDS": null
+    },
+    "deploy": "deploy.yml"
+  },
   "hosting": {
     "providers": {
       "google-cloud": {
@@ -96,6 +106,14 @@
         "account": "sustenaut-opportunity-backup",
         "project": "sustenaut",
         "serviceaccount": "backup",
+        "pool": "projects/948171295184/locations/global/workloadIdentityPools/services",
+        "granted_in": "Sustenaut/shared-infra's infra/services-identity.tf"
+      },
+      {
+        "type": "gcp.workload-identity",
+        "account": "sustenaut-heartbeat",
+        "project": "sustenaut",
+        "serviceaccount": "app",
         "pool": "projects/948171295184/locations/global/workloadIdentityPools/services",
         "granted_in": "Sustenaut/shared-infra's infra/services-identity.tf"
       },

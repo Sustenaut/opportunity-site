@@ -20,6 +20,8 @@ from pubtest.http import Answer
 from pubtest.steps.http import send
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from manifests import credential
+
 FEATURES = Path(__file__).resolve().parent / "features"
 scenarios(*(str(FEATURES / name) for name in (
     "opportunity-site.feature", "proposals.feature", "login.feature", "checkout.feature", "files.feature", "storage.feature", "health.feature")))
@@ -289,10 +291,17 @@ def app_record(ctx):
 def sink_quiet(monkeypatch):
     import threading
 
+    import integrations.heartbeat as heartbeat
     import integrations.storage_sink as storage_sink
-    monkeypatch.setattr(storage_sink, "threading", type("T", (), {
-        "Thread": lambda **kw: type("S", (), {"start": lambda s: None})(), "Lock": threading.Lock}))
+    quiet = type("T", (), {"Thread": lambda **kw: type("S", (), {"start": lambda s: None})(), "Lock": threading.Lock})
+    monkeypatch.setattr(storage_sink, "threading", quiet)
+    monkeypatch.setattr(heartbeat, "threading", quiet)
     monkeypatch.setattr(storage_sink.atexit, "register", lambda f: None)
+
+
+@given(parsers.parse('the credential of "{path}" in the file "{name}"'))
+def credential_file(ctx, path, name):
+    (ctx.directory / name).write_text(json.dumps(credential(path)), encoding="utf-8")
 
 
 @when("the call log is made from the environment")
@@ -304,7 +313,9 @@ def call_log(ctx):
             if sink is None:
                 return None
             return {"class": type(sink).__name__, "made once": github.call_log() is sink, "datasets": sink.datasets,
-                    "sender": sink.sender, "token": sink.token(), "base": sink.base}
+                    "sender": sink.sender, "token": sink.token(), "base": sink.base,
+                    "heartbeat": sink.metric and {k: getattr(sink.metric, k) for k in (
+                        "projects", "sender", "instance", "every_seconds", "google_project")}}
         finally:
             github.call_log.cache_clear()
     ctx.attempt(made)

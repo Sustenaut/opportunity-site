@@ -219,3 +219,16 @@ Feature: Proposing changes by pull request
     And the result's "sender" is "app-7"
     And the result's "token" is "pod-token"
     And the result's "base" is "https://storage.example"
+    And the result's "heartbeat" is "null"
+
+  Scenario: With CALL_LOG_METRIC_SECONDS the call log writes the site's heartbeat, as the pod's sender
+    Given the environment sets "OPPORTUNITY_CALL_LOG_URL" to "https://storage.example"
+    And a file "token" holding "pod-token"
+    And the credential of "k8s/heartbeat-credential.yaml" in the file "credential.json"
+    And the environment sets "OPPORTUNITY_STORAGE_TOKEN_FILE" to "token"
+    And the environment sets "HOSTNAME" to "app-7d9f8c6b5d-x2k4p"
+    And the environment sets "CALL_LOG_METRIC_SECONDS" to "30"
+    And the environment sets "CALL_LOG_METRIC_CREDENTIAL_FILE" to "credential.json"
+    And the storage sink's reports don't start
+    When the call log is made from the environment
+    Then the result's "heartbeat" is "{"projects": ["opportunity_site"], "sender": "app", "instance": "app-7d9f8c6b5d-x2k4p", "every_seconds": 30.0, "google_project": "sustenaut"}"

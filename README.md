@@ -73,6 +73,7 @@ anchor chosen. A form post must come from the site's own pages (its
 | `OPPORTUNITY_DATABASE_URL` | PostgreSQL. `opportunity/migrations/*.sql` are applied in name order at start. |
 | `OPPORTUNITY_REPO_DIR`, `OPPORTUNITY_REPO_URL` | The checkout of business-plan main, cloned if missing. `OPPORTUNITY_PULL=0` stops pulling. |
 | `OPPORTUNITY_GITHUB_APP_ID`, `OPPORTUNITY_GITHUB_APP_KEY`, `OPPORTUNITY_GITHUB_INSTALLATION_ID` | The GitHub App (contents and pull requests: write, on Sustenaut/business-plan) that opens pull requests. Its installation token also lets git pull the private repository. |
+| `CALL_LOG_METRIC_SECONDS`, `CALL_LOG_METRIC_CREDENTIAL_FILE` | How often, in seconds (at least 10), the app writes its heartbeat metric to Cloud Monitoring, beside the call log (`OPPORTUNITY_CALL_LOG_URL`), and the Google credential it writes with; unset or empty, it writes none. Labels: project `opportunity_site`, sender `app`, instance the pod. A beat that fails is logged, never raised; a value that isn't a number of seconds, or a credential file that can't be read, stops the app at start. |
 | `OPPORTUNITY_DEV_USER` | Local only, stands in for the login; refused on a cluster. |
 
 Without a database URL or GitHub App, the site keeps comments in memory and
@@ -128,6 +129,8 @@ Every run can run again: what is ready is left alone. In order:
 | `bitwarden.generated` `opportunity-cookie-secret` | oauth2-proxy's cookie secret: a new one of its shape, written to Bitwarden, when it is missing or misshapen |
 | `gcp.workload-identity` `postgres` | that PostgreSQL's ServiceAccount may act as `sustenaut-opportunity-wal` through the `services` pool, so the WAL archive needs no key; a drill reads as `sustenaut-opportunity-wal-read`, which can only read |
 | `gcp.workload-identity` `backup` | that the nightly dump's ServiceAccount may act as `sustenaut-opportunity-backup` (`infra/`'s account) through the `services` Workload Identity pool, so the upload needs no key (`k8s/google-credential.yaml`); the grant is Terraform's (shared-infra's `infra/services-identity.tf`) and only proposed |
+| `gcp.workload-identity` `app` | that the app's ServiceAccount may act as `sustenaut-heartbeat`, which writes the senders' heartbeat metric: the app's `CALL_LOG_METRIC_CREDENTIAL_FILE` is `k8s/heartbeat-credential.yaml`'s, so it needs no key. The grant is shared-infra's too, and only proposed |
+| the repository's variable `CALL_LOG_METRIC_SECONDS` | nothing to make: `pubfleet variables` sets it from the owner's state file's SLA block, and pubrules.json's `variables` block defaults it to `null` (no heartbeat), so unset is ready. The deploy renders it into the ConfigMap `settings` |
 | the Secret `opportunity-secrets` | made from `opportunity-db-password`, the cookie secret and the GitHub App's three values; the app and oauth2-proxy restarted |
 | `auth.sign-in-client` | sustenaut.eu's team-site client in the team realm, role `opportunity`: the approval record written into shared-infra's `infra/auth-approvals.json` when auth.sustenaut.eu wants one, and once the client is issued, the Secret `opportunity-oidc` made from it on the server |
 | `k8s.manifests` | `k8s/admin/network-policy.yaml` applied: only oauth2-proxy's pods may reach the app, and only the app and the dump the database |

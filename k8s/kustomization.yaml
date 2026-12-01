@@ -2,7 +2,8 @@
 # opportunity: the app, its own PostgreSQL, oauth2-proxy in front of it, the
 # ingress for opportunity.sustenaut.eu and a nightly database dump.
 # Rendered by .github/workflows/deploy.yml with the image it just built
-# (kustomize edit set image) and applied by sustenaut-deploy on the server.
+# (kustomize edit set image) and the ConfigMap settings from this repository's
+# variables, and applied by sustenaut-deploy on the server.
 # Not here: the Secrets opportunity-secrets, opportunity-oidc (the sign-in client) and
 # opportunity-wal, and the network policy in admin/ (the deploy identity may not manage
 # those), which the deploy walk puts in (README.md, "Deploying").
@@ -13,6 +14,7 @@ resources:
   - service-accounts.yaml
   - wal-google-credential.yaml
   - google-credential.yaml
+  - heartbeat-credential.yaml
   - postgres.yaml
   - app.yaml
   - oauth2-proxy.yaml
