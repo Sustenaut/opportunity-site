@@ -154,9 +154,9 @@ Some needs it only checks, and says what a person does:
   threads' files, which `k8s:opportunity/app` reads and writes) and
   `calls-opportunity-site` (the call log buffer the app writes). When one is missing,
   the fix is the entry to add there.
-- **Its entries in other services' variables**: `opportunity-site` in integrations'
-  `INGEST_DATASETS`, and `opportunity_site.app` in observability's
-  `OBSERVABILITY_SENDERS`.
+- **Its entry in another service's variables**: `opportunity-site` in integrations'
+  `INGEST_DATASETS`. Its sender `opportunity_site/app` is in release-state's SLA block, whose tier `pubfleet variables` sets in
+  observability's `OBSERVABILITY_SENDERS`, so no need here checks it.
 - **The DNS record** for `opportunity.sustenaut.eu`, in shared-infra's hosting block.
 - **storage itself** (`upstream`).
 - **The backup drill** (`pg.database`): `./backups/pg-backup drill --wait`, below, until

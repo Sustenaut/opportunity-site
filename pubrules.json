@@ -193,13 +193,6 @@
         "variable": "INGEST_DATASETS",
         "path": "/opportunity-site",
         "value": "calls_opportunity_site"
-      },
-      {
-        "type": "github.variable-entry",
-        "repository": "Sustenaut/observability",
-        "variable": "OBSERVABILITY_SENDERS",
-        "path": "/opportunity_site/app",
-        "value": "always"
       }
     ]
   },
