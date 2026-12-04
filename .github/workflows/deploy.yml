@@ -6,8 +6,9 @@
 # (shared-infra's infra/hetzner.tf) over SSH and the tailnet, where the deploy key can
 # only run sustenaut-deploy: apply in namespace opportunity and wait, once
 # DEPLOY_OPPORTUNITY is on, which the deploy walk sets once every need before it is ready.
-# The variable CALL_LOG_METRIC_SECONDS (the app's heartbeat metric; unset or empty: none),
-# which pubrules.json declares, becomes the ConfigMap settings.
+# The variables CALL_LOG_METRIC_SECONDS (the app's heartbeat metric; unset or empty: none)
+# and CALL_LOG_DEADLINE_SECONDS (the call log's deadline; unset or empty: a file every two
+# minutes), which pubrules.json declares, become the ConfigMap settings.
 #
 # Needs the same secrets and variables as Sustenaut/auth's auth.yml
 # (Sustenaut/auth's README.md, "Deploying"). Without SUSTENAUT_SERVER the image is
@@ -45,5 +46,6 @@ jobs:
       render: |
         var() { jq -r --arg name "$1" '.[$name] // ""' <<<"$VARS"; }
         kustomize edit add configmap settings \
-          --from-literal="CALL_LOG_METRIC_SECONDS=$(var CALL_LOG_METRIC_SECONDS)"
+          --from-literal="CALL_LOG_METRIC_SECONDS=$(var CALL_LOG_METRIC_SECONDS)" \
+          --from-literal="CALL_LOG_DEADLINE_SECONDS=$(var CALL_LOG_DEADLINE_SECONDS)"
     secrets: inherit

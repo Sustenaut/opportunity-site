@@ -37,6 +37,14 @@ Feature: The app's heartbeat metric
     When the default of CALL_LOG_METRIC_SECONDS and what the code does without it are read
     Then the result is:
       """
-      {"version": 2, "names": ["CALL_LOG_METRIC_SECONDS"], "defaults": {"CALL_LOG_METRIC_SECONDS": null}, "deploy": "deploy.yml",
+      {"version": 2, "names": ["CALL_LOG_METRIC_SECONDS", "CALL_LOG_DEADLINE_SECONDS"],
+       "defaults": {"CALL_LOG_METRIC_SECONDS": null, "CALL_LOG_DEADLINE_SECONDS": null}, "deploy": "deploy.yml",
        "problems": [], "unset gives": null, "empty gives": null, "deploy.yml renders it": true}
+      """
+
+  Scenario: Without CALL_LOG_DEADLINE_SECONDS the call log keeps its two-minute cycle, unset or empty
+    When the default of CALL_LOG_DEADLINE_SECONDS and what the code does without it are read
+    Then the result is:
+      """
+      {"default": null, "unset gives": null, "empty gives": null, "deploy.yml renders it": true}
       """

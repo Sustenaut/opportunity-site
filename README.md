@@ -74,6 +74,7 @@ anchor chosen. A form post must come from the site's own pages (its
 | `OPPORTUNITY_REPO_DIR`, `OPPORTUNITY_REPO_URL` | The checkout of business-plan main, cloned if missing. `OPPORTUNITY_PULL=0` stops pulling. |
 | `OPPORTUNITY_GITHUB_APP_ID`, `OPPORTUNITY_GITHUB_APP_KEY`, `OPPORTUNITY_GITHUB_INSTALLATION_ID` | The GitHub App (contents and pull requests: write, on Sustenaut/business-plan) that opens pull requests. Its installation token also lets git pull the private repository. |
 | `CALL_LOG_METRIC_SECONDS`, `CALL_LOG_METRIC_CREDENTIAL_FILE` | How often, in seconds (at least 10), the app writes its heartbeat metric to Cloud Monitoring, beside the call log (`OPPORTUNITY_CALL_LOG_URL`), and the Google credential it writes with; unset or empty, it writes none. Labels: project `opportunity_site`, sender `app`, instance the pod. A beat that fails is logged, never raised; a value that isn't a number of seconds, or a credential file that can't be read, stops the app at start. |
+| `CALL_LOG_DEADLINE_SECONDS` | How long a call may wait before its call log file goes (integrations' `StorageSink`). Set, a file goes only when there are calls, since the heartbeat metric says the app is alive; unset or empty, a file every two minutes. `pubfleet variables` sets it from the SLA block (30 for tight); pubrules.json defaults it to `null`. |
 | `OPPORTUNITY_DEV_USER` | Local only, stands in for the login; refused on a cluster. |
 
 Without a database URL or GitHub App, the site keeps comments in memory and
