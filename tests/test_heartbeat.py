@@ -48,6 +48,19 @@ def need_read(ctx, account):
     ctx.attempt(read)
 
 
+@when("the default of CALL_LOG_DEADLINE_SECONDS and what the code does without it are read")
+def deadline_default_read(ctx):
+    from integrations.storage_sink import DEADLINE_VARIABLE, seconds
+
+    def read():
+        block = pubrules_json()["variables"]
+        deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        return {"default": block["defaults"][DEADLINE_VARIABLE], "unset gives": seconds(DEADLINE_VARIABLE, {}),
+                "empty gives": seconds(DEADLINE_VARIABLE, {DEADLINE_VARIABLE: ""}),
+                "deploy.yml renders it": f'"{DEADLINE_VARIABLE}=$(var {DEADLINE_VARIABLE})"' in deploy}
+    ctx.attempt(read)
+
+
 @when("the default of CALL_LOG_METRIC_SECONDS and what the code does without it are read")
 def default_read(ctx):
     def read():
