@@ -40,6 +40,7 @@
     }
   },
   "deploy": {
+    "version": 2,
     "namespace": "opportunity",
     "host": "opportunity.sustenaut.eu",
     "workflow": "deploy.yml",
@@ -47,13 +48,13 @@
     "providers": [
       {
         "distribution": "pubdeploy",
-        "wheel": "https://github.com/Sustenaut/pubdeploy/releases/download/v0.11.0/pubdeploy-0.11.0-py3-none-any.whl",
-        "sha256": "a97329dd27f976184b435331140e141746ec1f561f7d78a93578106be0d4f3b4"
+        "wheel": "https://github.com/Sustenaut/pubdeploy/releases/download/v0.14.1/pubdeploy-0.14.1-py3-none-any.whl",
+        "sha256": "c9383a88f8908d9b7e14a583353a09d574c7ea731b46033fa3f8fcdddc79ee95"
       },
       {
         "distribution": "pubsec",
-        "wheel": "https://github.com/Sustenaut/pubsec/releases/download/v0.6.0/pubsec-0.6.0-py3-none-any.whl",
-        "sha256": "4fbc536063c635c7cf86543ee15da625bf9f6da3114502674d4983964ff245e6"
+        "wheel": "https://github.com/Sustenaut/pubsec/releases/download/v0.6.1/pubsec-0.6.1-py3-none-any.whl",
+        "sha256": "e4864da64905775bc426483c6a8c723df0a315a8c3283ab4f2e6190fa6b93c96"
       },
       {
         "distribution": "pg-backup",
@@ -122,7 +123,9 @@
       {
         "type": "auth.sign-in-client",
         "realm": "team",
-        "role": "opportunity",
+        "roles": [
+          {"name": "opportunity", "description": "Use the opportunity team site", "set": "opportunity"}
+        ],
         "auth": "https://auth.sustenaut.eu/realms/team",
         "domain": "sustenaut.eu",
         "host": "opportunity.sustenaut.eu",

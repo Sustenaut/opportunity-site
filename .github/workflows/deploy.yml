@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@0d69e8bc5813dd62992d47fff30a17182ba67439 # v0.11.0
+    uses: Sustenaut/pubdeploy/.github/workflows/k8s-deploy.yml@42cafd93326a51ea415f721dadd73e4208dacb80 # v0.14.1
     with:
       image: ghcr.io/sustenaut/sustenaut-opportunity
       deploys: k8s opportunity DEPLOY_OPPORTUNITY
